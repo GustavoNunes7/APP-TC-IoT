@@ -180,27 +180,28 @@ export default function TokenInput({
             />
           </Pressable>
         ))}
-      </Animated.View>
 
-      {/* Campo real, invisível, que recebe a digitação e o "colar". */}
-      <TextInput
-        ref={inputRef}
-        style={styles.hiddenInput}
-        value={value}
-        onChangeText={handleChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        keyboardType="number-pad"
-        inputMode="numeric"
-        maxLength={TOKEN_LENGTH}
-        autoComplete="sms-otp"
-        textContentType="oneTimeCode"
-        autoFocus={autoFocus}
-        caretHidden
-        editable={!disabled}
-        contextMenuHidden={false}
-        accessibilityLabel="Token de seis dígitos"
-      />
+        {/* Campo numérico transparente sobre toda a área: facilita o toque e o foco no Android. */}
+        <TextInput
+          ref={inputRef}
+          style={styles.hiddenInput}
+          value={value}
+          onChangeText={handleChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          keyboardType="number-pad"
+          inputMode="numeric"
+          showSoftInputOnFocus={true}
+          maxLength={TOKEN_LENGTH}
+          autoComplete="sms-otp"
+          textContentType="oneTimeCode"
+          autoFocus={autoFocus}
+          caretHidden
+          editable={!disabled}
+          contextMenuHidden={false}
+          accessibilityLabel="Token de seis dígitos"
+        />
+      </Animated.View>
     </View>
   );
 }
@@ -219,6 +220,7 @@ const styles = StyleSheet.create({
   },
   row: {
     width: "100%",
+    position: "relative",
     flexDirection: "row",
     justifyContent: "center",
     gap: GAP,
@@ -266,8 +268,15 @@ const styles = StyleSheet.create({
   },
   hiddenInput: {
     position: "absolute",
-    width: 1,
-    height: 1,
-    opacity: 0,
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: "100%",
+    height: "100%",
+    opacity: 0.02,
+    color: "transparent",
+    backgroundColor: "transparent",
+    zIndex: 10,
   },
 });
