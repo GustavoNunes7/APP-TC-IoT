@@ -61,8 +61,33 @@ if [[ "$NEEDS_CLEAN" -eq 1 ]]; then
 fi
 
 echo
-echo "[INFO] Instalando/atualizando dependencias..."
-npm install
+NEEDS_INSTALL=0
+if [[ ! -d node_modules || ! -f package-lock.json ]]; then
+  NEEDS_INSTALL=1
+else
+  # Confere se o lockfile corresponde ao package.json e se as dependencias estao instaladas.
+  node <<'CHECK_DEPS' || NEEDS_INSTALL=1
+const fs = require("fs");
+try {
+  const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const l = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+  const root = l.packages && l.packages[""];
+  if (!root ||
+      JSON.stringify(root.dependencies || {}) !== JSON.stringify(p.dependencies || {}) ||
+      JSON.stringify(root.devDependencies || {}) !== JSON.stringify(p.devDependencies || {})) {
+    process.exit(1);
+  }
+} catch (_) { process.exit(1); }
+CHECK_DEPS
+  npm ls --depth=0 >/dev/null 2>&1 || NEEDS_INSTALL=1
+fi
+
+if [[ "$NEEDS_INSTALL" -eq 1 ]]; then
+  echo "[INFO] Dependencias ausentes ou alteradas. Instalando..."
+  npm install
+else
+  echo "[OK] Dependencias ja instaladas e atualizadas. Pulando npm install."
+fi
 
 echo
 echo "[INFO] Conferindo compatibilidade do Expo..."
