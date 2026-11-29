@@ -48,9 +48,25 @@ if "%CLEAN_REQUIRED%"=="yes" (
 )
 
 echo.
-echo [INFO] Instalando/atualizando dependencias...
-call npm install
-if errorlevel 1 goto erro
+set NEEDS_INSTALL=no
+if not exist node_modules set NEEDS_INSTALL=yes
+if not exist package-lock.json set NEEDS_INSTALL=yes
+if exist node_modules if exist package-lock.json (
+  node -e "const fs=require('fs');try{const p=JSON.parse(fs.readFileSync('package.json','utf8'));const l=JSON.parse(fs.readFileSync('package-lock.json','utf8'));const r=l.packages&&l.packages[''];if(!r||JSON.stringify(r.dependencies||{})!==JSON.stringify(p.dependencies||{})||JSON.stringify(r.devDependencies||{})!==JSON.stringify(p.devDependencies||{}))process.exit(1)}catch(e){process.exit(1)}"
+  if errorlevel 1 set NEEDS_INSTALL=yes
+  if "%NEEDS_INSTALL%"=="no" (
+    call npm ls --depth=0 >nul 2>nul
+    if errorlevel 1 set NEEDS_INSTALL=yes
+  )
+)
+
+if "%NEEDS_INSTALL%"=="yes" (
+  echo [INFO] Dependencias ausentes ou alteradas. Instalando...
+  call npm install
+  if errorlevel 1 goto erro
+) else (
+  echo [OK] Dependencias ja instaladas e atualizadas. Pulando npm install.
+)
 
 echo.
 echo [INFO] Conferindo compatibilidade do Expo...
