@@ -57,7 +57,8 @@ export default function RootLayout() {
         <Stack.Screen
           name="status"
           options={{
-            title: "Status do dispositivo",
+            title: "Status da retirada",
+            gestureEnabled: false,
           }}
         />
       </Stack>
