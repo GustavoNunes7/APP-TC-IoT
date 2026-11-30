@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -14,11 +14,28 @@ import TokenInput from "../components/TokenInput";
 import Header from "../components/Header";
 import PrimaryButton from "../components/PrimaryButton";
 import FadeIn from "../components/FadeIn";
+import { verificarConexao } from "../services/api";
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [token, setToken] = useState("");
   const [aviso, setAviso] = useState("");
+  const [statusServidor, setStatusServidor] = useState("verificando");
+
+  useEffect(() => {
+    let ativo = true;
+    async function atualizarStatus() {
+      try {
+        const resultado = await verificarConexao();
+        if (ativo) setStatusServidor(resultado.online ? "online" : "offline");
+      } catch {
+        if (ativo) setStatusServidor("offline");
+      }
+    }
+    atualizarStatus();
+    const intervalo = setInterval(atualizarStatus, 10000);
+    return () => { ativo = false; clearInterval(intervalo); };
+  }, []);
 
 
   function handleChangeToken(value) {
@@ -60,6 +77,13 @@ export default function HomeScreen() {
         <FadeIn>
           <Header />
         </FadeIn>
+
+        <View style={styles.connectionRow}>
+          <View style={[styles.connectionDot, statusServidor === "online" ? styles.connectionOnline : statusServidor === "offline" ? styles.connectionOffline : styles.connectionChecking]} />
+          <Text style={styles.connectionText}>
+            {statusServidor === "online" ? "Online" : statusServidor === "offline" ? "Offline" : "Verificando conexão..."}
+          </Text>
+        </View>
 
         <FadeIn delay={120} style={styles.hero}>
           <View style={styles.eyebrowRow}>
@@ -135,6 +159,18 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 22,
   },
+  connectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-end",
+    gap: 7,
+    marginTop: 12,
+  },
+  connectionDot: { width: 8, height: 8, borderRadius: 4 },
+  connectionOnline: { backgroundColor: "#22C55E" },
+  connectionOffline: { backgroundColor: "#EF4444" },
+  connectionChecking: { backgroundColor: "#EAB308" },
+  connectionText: { color: colors.textSecondary, fontSize: 12, fontWeight: "600" },
   hero: {
     marginTop: 34,
     marginBottom: 28,
