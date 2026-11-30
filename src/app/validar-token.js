@@ -93,6 +93,7 @@ export default function ValidarTokenScreen() {
       setPedidoInfo({
         pedidoId: resposta.pedidoId ? String(resposta.pedidoId) : "",
         produtos: resposta.produtos || "",
+        nomeAluno: resposta.nomeAluno || "",
       });
 
       // Curta pausa para o usuário ver a confirmação antes da tela de status.
@@ -104,6 +105,7 @@ export default function ValidarTokenScreen() {
             autorizado: "true",
             pedidoId: resposta.pedidoId ? String(resposta.pedidoId) : "",
             produtos: resposta.produtos || "",
+            nomeAluno: resposta.nomeAluno || "",
           },
         });
       }, 1100);
@@ -150,8 +152,6 @@ export default function ValidarTokenScreen() {
       >
         <FadeIn>
           <Header
-            showBack={!loading && !sucesso}
-            connected={sucesso ? true : semServidor ? false : undefined}
           />
         </FadeIn>
 
@@ -219,12 +219,6 @@ export default function ValidarTokenScreen() {
                   icon={semServidor ? "↻" : "✓"}
                   onPress={handleValidate}
                   loading={loading}
-                />
-                <PrimaryButton
-                  title="VOLTAR"
-                  variant="outline"
-                  onPress={() => router.back()}
-                  disabled={loading}
                 />
               </View>
             )}
