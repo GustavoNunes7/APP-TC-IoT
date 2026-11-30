@@ -27,6 +27,7 @@ export async function validarToken(token) {
     token: tokenLimpo,
     pedidoId: response?.pedidoId ?? null,
     produtos: response?.produtos ?? "",
+    nomeAluno: response?.nomeAluno ?? response?.nome_aluno ?? "",
     expiraEm: response?.expiraEm ?? null,
     data: response,
   };
